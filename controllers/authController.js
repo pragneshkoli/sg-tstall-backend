@@ -69,4 +69,69 @@ const loginUser = async (req, res) => {
     }
 };
 
-module.exports = { loginUser };
+// @desc    Get user profile
+// @route   GET /api/v1/auth/profile
+// @access  Private
+const getProfile = async (req, res) => {
+    const user = req.user;
+    if (user) {
+        res.json({
+            _id: user._id,
+            username: user.username,
+            name: user.name,
+            phone: user.phone,
+            role: req.role
+        });
+    } else {
+        res.status(404).json({ message: 'User not found' });
+    }
+};
+
+// @desc    Update user profile
+// @route   PUT /api/v1/auth/profile
+// @access  Private
+const updateProfile = async (req, res) => {
+    const { name, phone } = req.body;
+    const user = req.user;
+
+    if (user) {
+        user.name = name || user.name;
+        user.phone = phone || user.phone;
+        await user.save();
+        res.json({
+            _id: user._id,
+            username: user.username,
+            name: user.name,
+            phone: user.phone,
+            role: req.role
+        });
+    } else {
+        res.status(404).json({ message: 'User not found' });
+    }
+};
+
+// @desc    Change user password
+// @route   PUT /api/v1/auth/password
+// @access  Private
+const changePassword = async (req, res) => {
+    const { oldPassword, newPassword } = req.body;
+    const user = req.user;
+
+    // We need to re-fetch with password because middleware excludes it
+    let model;
+    if (req.role === 'admin') model = Admin;
+    else if (req.role === 'employee') model = Employee;
+    else model = User;
+
+    const dbUser = await model.findById(user._id);
+
+    if (dbUser && (await bcrypt.compare(oldPassword, dbUser.password))) {
+        dbUser.password = await bcrypt.hash(newPassword, 10);
+        await dbUser.save();
+        res.json({ message: 'Password updated successfully' });
+    } else {
+        res.status(401).json({ message: 'Invalid old password' });
+    }
+};
+
+module.exports = { loginUser, getProfile, updateProfile, changePassword };

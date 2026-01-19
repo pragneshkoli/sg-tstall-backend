@@ -157,9 +157,46 @@ const getDashboardStats = async (req, res) => {
     });
 };
 
+const getDetailedUser = async (req, res) => {
+    const user = await User.findById(req.params.id).populate('tier');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const history = await Transaction.find({ userId: user._id })
+        .sort({ date: -1 })
+        .limit(100);
+
+    res.json({
+        user,
+        history
+    });
+};
+
+const updateUserProfile = async (req, res) => {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const { name, phone, location, password } = req.body;
+
+    user.name = name || user.name;
+    user.phone = phone || user.phone;
+    if (location) {
+        user.location.block = location.block || user.location.block;
+        user.location.floor = location.floor || user.location.floor;
+        user.location.officeNo = location.officeNo || user.location.officeNo;
+    }
+
+    if (password) {
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(password, salt);
+    }
+
+    await user.save();
+    res.json(user);
+};
+
 module.exports = {
     getTiers, createTier, updateTier,
     getEmployees, createEmployee, deleteEmployee,
     getUsers, createUser, updateUserTier, rechargeUser,
-    getDashboardStats
+    getDashboardStats, getDetailedUser, updateUserProfile
 };

@@ -14,6 +14,9 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true
     },
+    phone: {
+        type: String
+    },
     location: {
         block: String,
         floor: String,

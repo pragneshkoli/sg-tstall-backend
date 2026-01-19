@@ -5,7 +5,7 @@ const {
     getTiers, createTier, updateTier,
     getEmployees, createEmployee, deleteEmployee,
     getUsers, createUser, updateUserTier, rechargeUser,
-    getDashboardStats
+    getDashboardStats, getDetailedUser, updateUserProfile
 } = require('../controllers/adminController');
 
 // All routes here require Admin role
@@ -21,6 +21,7 @@ router.route('/employee').get(getEmployees).post(createEmployee);
 router.delete('/employee/:id', deleteEmployee);
 
 router.route('/user').get(getUsers).post(createUser);
+router.route('/user/:id').get(getDetailedUser).put(updateUserProfile);
 router.put('/user/:id/tier', updateUserTier);
 
 router.post('/recharge', rechargeUser);

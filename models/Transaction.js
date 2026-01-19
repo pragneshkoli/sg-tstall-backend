@@ -24,6 +24,7 @@ const transactionSchema = mongoose.Schema({
     performedBy: {
         id: {
             type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
             required: true
         },
         role: {
